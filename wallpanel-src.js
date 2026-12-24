@@ -1025,6 +1025,7 @@ const PHOTOPRISM_STATUS_TEXTS = {
 		label: "Label",
 		labels: "Labels",
 		library: "Library",
+		picture: "picture",
 		pictures: "pictures",
 		day: "day",
 		month: "month",
@@ -1038,6 +1039,7 @@ const PHOTOPRISM_STATUS_TEXTS = {
 		label: "Label",
 		labels: "Labels",
 		library: "Mediathek",
+		picture: "Bild",
 		pictures: "Bilder",
 		day: "Tag",
 		month: "Monat",
@@ -1067,7 +1069,8 @@ function describePhotoPrismQuery(query, texts = PHOTOPRISM_STATUS_TEXTS.en) {
 	}
 	const match = query.match(/^\{(week|days:(\d+))\}$/);
 	if (match) {
-		return `±${match[2] || 3} ${texts.days}`;
+		const days = Number(match[2] || 3);
+		return `±${days} ${days === 1 ? texts.day : texts.days}`;
 	}
 	return query;
 }
@@ -4468,6 +4471,7 @@ function initWallpanel() {
 				const updated = new Date();
 				const language = getHassLanguage();
 				const texts = getPhotoPrismStatusTexts(language);
+				const pictureCount = (n) => `${n} ${n === 1 ? texts.picture : texts.pictures}`;
 				const albums = status.scopes.filter((scope) => scope.key.startsWith("album:"));
 				const labels = status.scopes.filter((scope) => scope.key.startsWith("label:"));
 				let source;
@@ -4504,10 +4508,10 @@ function initWallpanel() {
 					}
 					const level = queryChain.length > 1 ? ` (${texts.level} ${status.queryIndex + 1}/${queryChain.length})` : "";
 					text = status.hits
-						? `${description} · ${status.hits} ${texts.pictures}${level}`
+						? `${description} · ${pictureCount(status.hits)}${level}`
 						: `${texts.none} (${description})`;
 				} else {
-					text = urls.length ? `${source} · ${urls.length} ${texts.pictures}` : `${texts.none} (${source})`;
+					text = urls.length ? `${source} · ${pictureCount(urls.length)}` : `${texts.none} (${source})`;
 				}
 				return `${text} · ${pad(updated.getHours())}:${pad(updated.getMinutes())}`;
 			}
